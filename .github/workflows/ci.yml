@@ -168,20 +168,7 @@ jobs:
           podman run --rm --network host -v "$RUNNER_TEMP/zap:/zap/wrk:rw" \
             docker.io/zaproxy/zap-stable:2.17.0@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af \
             zap-api-scan.py -t /zap/wrk/openapi.json -f openapi -c zap-rules.tsv -J zap-report.json -I
-          python3 - "$RUNNER_TEMP/zap/zap-report.json" <<'PY'
-          import json, sys
-          report = json.load(open(sys.argv[1]))
-          alerts = [a for site in report.get("site", []) for a in site.get("alerts", [])]
-          bad = [a for a in alerts if int(a.get("riskcode", 0)) >= 2]
-          for a in alerts:
-              print(f"risk={a.get('riskcode')} {a.get('name')}")
-          for a in bad:
-              urls = ", ".join(i.get("uri", "") for i in a.get("instances", [])[:3])
-              print(f"::error title=ZAP risk {a.get('riskcode')} {a.get('name')}::{urls}")
-          if bad:
-              sys.exit(f"FAIL: {len(bad)} ZAP alert(s) with risk medium or higher")
-          print("OK: no medium or higher ZAP alerts")
-          PY
+          python3 .github/scripts/zap_summary.py "$RUNNER_TEMP/zap/zap-report.json" .github/zap-rules.tsv
 
       - name: Container logs on failure
         if: failure()

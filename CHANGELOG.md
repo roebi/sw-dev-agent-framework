@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The CI ZAP summary (`.github/scripts/zap_summary.py`, tested) prints
+  every alert with its plugin id and URLs, and marks instances that
+  `.github/zap-rules.tsv` puts out of scope; these no longer count for
+  the medium-or-higher gate, as in ZAP itself.
+
 ## [2.0.2] - 2026-12-01
 
 Patch release: fixes the two OWASP ZAP warnings of the CI scan (issue #32).
