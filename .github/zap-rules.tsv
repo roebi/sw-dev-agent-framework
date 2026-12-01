@@ -1,0 +1,4 @@
+# OWASP ZAP rule config for zap-api-scan.py -c (tab separated: id, action, value).
+# 100001 "Unexpected Content-Type": SKILL.md is served as text/markdown (RFC 7763),
+# which the ZAP API script does not know. Out of scope only for the skill endpoints.
+100001	OUTOFSCOPE	http://127\.0\.0\.1:8765/skills/[^/]+/?$

@@ -163,11 +163,11 @@ jobs:
       - name: OWASP ZAP API scan from openapi.json - fail on medium or higher (R-CI-006)
         run: |
           mkdir -p "$RUNNER_TEMP/zap" && chmod 777 "$RUNNER_TEMP/zap"
-          cp src/sw_dev_agent/openapi.json "$RUNNER_TEMP/zap/"
+          cp src/sw_dev_agent/openapi.json .github/zap-rules.tsv "$RUNNER_TEMP/zap/"
           sed -i 's#"url": "/"#"url": "http://127.0.0.1:8765/"#' "$RUNNER_TEMP/zap/openapi.json"
           podman run --rm --network host -v "$RUNNER_TEMP/zap:/zap/wrk:rw" \
             docker.io/zaproxy/zap-stable:2.17.0@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af \
-            zap-api-scan.py -t /zap/wrk/openapi.json -f openapi -J zap-report.json -I
+            zap-api-scan.py -t /zap/wrk/openapi.json -f openapi -c zap-rules.tsv -J zap-report.json -I
           python3 - "$RUNNER_TEMP/zap/zap-report.json" <<'PY'
           import json, sys
           report = json.load(open(sys.argv[1]))

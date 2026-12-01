@@ -133,6 +133,10 @@ class TestRobustness:
 
 
 class TestSecurityHeaders:
+    @pytest.mark.parametrize("path", ["/skills/orchestrator", "/skills/gather-requirements-en"])
+    def test_every_skill_is_served_as_markdown(self, client, path):
+        assert client.get(path).headers["content-type"] == "text/markdown; charset=utf-8"
+
     @pytest.mark.parametrize("path", ["/health", "/skills", "/skills/orchestrator",
                                       "/skills/missing-skill", "/nope"])
     def test_headers_on_every_response(self, client, path):
@@ -140,3 +144,4 @@ class TestSecurityHeaders:
         assert r.headers["x-content-type-options"] == "nosniff"
         assert r.headers["content-security-policy"] == "default-src 'none'; frame-ancestors 'none'"
         assert r.headers["cache-control"] == "no-store"
+        assert r.headers["cross-origin-resource-policy"] == "same-origin"
